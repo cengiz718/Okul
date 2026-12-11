@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -30,8 +30,16 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npx @capacitor/cli add android || true
-          npx @capacitor/cli sync android
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.cengiz718.okul",
+            "appName": "Okulum",
+            "webDir": "dist",
+            "server": { "androidScheme": "https" }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
 
       - name: Configure version & Android TV Leanback support
         run: |
