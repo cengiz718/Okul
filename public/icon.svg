@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="star" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <circle cx="256" cy="264" r="144" fill="#FFFFFF" fill-opacity="0.14" />
+  <path d="M256 124c-64 0-112 48-112 118 0 64 40 124 112 134 72-10 112-70 112-134 0-70-48-118-112-118z" fill="#EFF6FF" />
+  <circle cx="212" cy="220" r="36" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="10" />
+  <circle cx="300" cy="220" r="36" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="10" />
+  <circle cx="216" cy="220" r="14" fill="#0F172A" />
+  <circle cx="304" cy="220" r="14" fill="#0F172A" />
+  <circle cx="222" cy="214" r="5" fill="#FFFFFF" />
+  <circle cx="310" cy="214" r="5" fill="#FFFFFF" />
+  <path d="M242 248h28l-14 26z" fill="#F59E0B" stroke="#B45309" stroke-width="4" stroke-linejoin="round" />
+  <path d="M180 302c22 24 52 34 76 34s54-10 76-34" fill="none" stroke="#1D4ED8" stroke-width="12" stroke-linecap="round" />
+  <polygon points="384,96 398,128 432,132 406,156 413,190 384,173 355,190 362,156 336,132 370,128" fill="url(#star)" stroke="#B45309" stroke-width="4" stroke-linejoin="round" />
+</svg>

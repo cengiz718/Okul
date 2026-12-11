@@ -1,0 +1,6 @@
+{
+  "name": "Bilge Çocuk Akademi",
+  "description": "BİLSEM 1. sınıf hazırlık ve çıkmış sorular, 1. sınıf tüm dersler ve okul öncesi etkileşimli sesli eğitim uygulaması. Hazırlayan: Mehmet Cengiz Akdağ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
