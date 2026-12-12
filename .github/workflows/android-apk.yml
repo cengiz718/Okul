@@ -46,8 +46,8 @@ jobs:
           gradle = pathlib.Path("android/app/build.gradle")
           if gradle.exists():
               txt = gradle.read_text()
-              txt = re.sub(r"versionCode\\s+\\d+", "versionCode 12", txt, count=1)
-              txt = re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', 'versionName "1.2.0"', txt, count=1)
+              txt = re.sub("versionCode[ ]+[0-9]+", "versionCode 12", txt, count=1)
+              txt = re.sub('versionName[ ]+"[^"]+"', 'versionName "1.2.0"', txt, count=1)
               gradle.write_text(txt)
 
           manifest = pathlib.Path("android/app/src/main/AndroidManifest.xml")
