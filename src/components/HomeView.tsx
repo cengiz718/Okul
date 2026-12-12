@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Atom,
   Award,
@@ -232,6 +232,29 @@ const AGE_TABS: { id: AgeGroupId; label: string }[] = [
   { id: 'ileri', label: 'İleri / BİLSEM' },
 ];
 
+const LAST_NASIHAT_KEY = 'okulum_last_nasihat_idx';
+let startupNasihatSpoken = false;
+let sessionNasihatIndex: number | null = null;
+
+function pickStartupNasihatIndex(total: number): number {
+  if (sessionNasihatIndex !== null) return sessionNasihatIndex;
+  let nextIdx = Math.floor(Math.random() * total);
+  try {
+    const raw = window.localStorage.getItem(LAST_NASIHAT_KEY);
+    if (raw !== null) {
+      const prev = Number(raw);
+      if (Number.isInteger(prev) && prev >= 0 && prev < total) {
+        nextIdx = (prev + 1) % total;
+      }
+    }
+    window.localStorage.setItem(LAST_NASIHAT_KEY, String(nextIdx));
+  } catch {
+    // Fallback to random index if localStorage is unavailable
+  }
+  sessionNasihatIndex = nextIdx;
+  return nextIdx;
+}
+
 export const HomeView: React.FC<HomeViewProps> = ({
   store,
   activeProfile,
@@ -243,8 +266,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onSpeakWelcome,
   onSpeakText,
 }) => {
-  const [nasihatIndex, setNasihatIndex] = useState(0);
+  const [nasihatIndex, setNasihatIndex] = useState(() =>
+    pickStartupNasihatIndex(NASIHATLER.length)
+  );
   const currentNasihat = NASIHATLER[nasihatIndex % NASIHATLER.length];
+
+  useEffect(() => {
+    if (startupNasihatSpoken || !store.settings.autoRead) return undefined;
+    const timer = window.setTimeout(() => {
+      startupNasihatSpoken = true;
+      onSpeakText(
+        `Günün nasihati: ${currentNasihat.title}. ${currentNasihat.text} ${currentNasihat.lesson}`
+      );
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [currentNasihat, onSpeakText, store.settings.autoRead]);
   const todayKey = getLocalDateKey(nowDate);
   const profileActs = store.activityLogs.filter((l) => l.profileId === activeProfile.id);
   const profileReads = store.readingLogs.filter((r) => r.profileId === activeProfile.id);
@@ -326,17 +362,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <SchoolHouseSvg className="hidden lg:block pointer-events-none absolute right-6 bottom-24 w-32 h-32 opacity-85" />
         {/* Top Showcase Strip: OKULUM Wordmark + Stars + Profile + Settings + Clock */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Brand Wordmark + Ribbon */}
+          {/* Brand Logo + Wordmark + Ribbon */}
           <div className="flex items-center gap-3">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-4 border-white shadow-md shrink-0 bg-sky-400">
+              <ResilientImage
+                src="/src/assets/images/okulum_app_logo_1797066034032.jpg"
+                alt="Minik Ceylan Uygulama Logosu"
+                className="w-full h-full object-cover"
+              />
+            </div>
             <div className="flex flex-col items-start">
-              <div className="font-display text-3xl sm:text-4xl font-black tracking-tight flex items-center drop-shadow-[0_3px_0_rgba(15,23,42,0.25)]">
-                <span className="text-sky-600 bg-white px-2.5 py-0.5 rounded-2xl border-2 border-sky-200">
-                  <span className="text-sky-600">O</span>
-                  <span className="text-amber-500">K</span>
-                  <span className="text-emerald-600">U</span>
-                  <span className="text-violet-600">L</span>
-                  <span className="text-rose-500">U</span>
-                  <span className="text-blue-600">M</span>
+              <div className="font-display text-2xl sm:text-4xl font-black tracking-tight flex items-center drop-shadow-[0_3px_0_rgba(15,23,42,0.25)]">
+                <span className="text-sky-600 bg-white px-3 py-0.5 rounded-2xl border-2 border-sky-200">
+                  <span className="text-sky-600">M</span>
+                  <span className="text-amber-500">i</span>
+                  <span className="text-emerald-600">n</span>
+                  <span className="text-violet-600">i</span>
+                  <span className="text-rose-500">k</span>
+                  <span> </span>
+                  <span className="text-blue-600">C</span>
+                  <span className="text-emerald-600">e</span>
+                  <span className="text-amber-500">y</span>
+                  <span className="text-violet-600">l</span>
+                  <span className="text-rose-500">a</span>
+                  <span className="text-sky-600">n</span>
                 </span>
               </div>
               <span className="okulum-ribbon mt-1 px-3 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold text-white tracking-wide">
@@ -403,9 +452,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {/* Center Workspace: Friendly 3D Character Left + 14 Glossy Rounded Category Cards Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-5 items-center">
           {/* Left Character, Level Switcher & Continue Card */}
-          <div className="lg:col-span-3 flex flex-col items-center gap-3">
+          <div className="md:col-span-3 flex flex-col items-center gap-3">
             <div className="w-44 sm:w-48 lg:w-full max-w-[200px]">
               <HeroBoyCatScene
                 className={`w-full h-auto drop-shadow-md ${
@@ -446,8 +495,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Right: 14 Glossy Colorful Category Tiles */}
-          <div className="lg:col-span-9 space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div className="md:col-span-9 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 lg:gap-3">
               {MENU_TILES.map((item) => {
                 const Icon = item.icon;
                 return (

@@ -155,7 +155,7 @@ export const ParentPanelView: React.FC<ParentPanelViewProps> = ({
       }
     } catch {
       setTutorReply(
-        'İnternet bağlantısı olmadığında OKULUM çevrimdışı öğretmen modu aktiftir. Tüm dersler, sesli okuma, oyunlar ve raporlar internet olmadan çalışmaya devam eder.'
+        'İnternet bağlantısı olmadığında Minik Ceylan çevrimdışı öğretmen modu aktiftir. Tüm dersler, sesli okuma, oyunlar ve raporlar internet olmadan çalışmaya devam eder.'
       );
     } finally {
       setTutorLoading(false);

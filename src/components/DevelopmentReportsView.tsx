@@ -371,7 +371,7 @@ export const DevelopmentReportsView: React.FC<DevelopmentReportsViewProps> = ({
                 Seçilen dönem için henüz kayıtlı veri bulunmuyor
               </h2>
               <p className="text-sm text-slate-600 max-w-lg mx-auto">
-                OKULUM asla sahte grafik veya örnek veri göstermez. Çocuğunuz ders, okuma veya oyun tamamladıkça tüm grafikler ve analizler gerçek kayıtlardan oluşturulacaktır.
+                Minik Ceylan asla sahte grafik veya örnek veri göstermez. Çocuğunuz ders, okuma veya oyun tamamladıkça tüm grafikler ve analizler gerçek kayıtlardan oluşturulacaktır.
               </p>
             </div>
           ) : (

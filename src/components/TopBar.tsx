@@ -1,6 +1,7 @@
 import React from 'react';
 import { Download } from 'lucide-react';
 import { CategoryId } from '../types/education';
+import { ResilientImage } from './AnimalBabyGallery';
 
 interface TopBarProps {
   activeSection: CategoryId | 'home';
@@ -27,9 +28,16 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="tv-focusable font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm whitespace-nowrap shrink-0 text-left"
+          className="tv-focusable inline-flex items-center gap-2.5 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm whitespace-nowrap shrink-0 text-left rounded-xl pr-2"
         >
-          OKULUM
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0 bg-sky-400">
+            <ResilientImage
+              src="/src/assets/images/okulum_app_logo_1797066034032.jpg"
+              alt="Minik Ceylan Logo"
+              className="w-full h-full object-cover"
+            />
+          </span>
+          <span>Minik Ceylan</span>
         </button>
 
         {/* Zone 2: 4 concise single-line text navigation links */}

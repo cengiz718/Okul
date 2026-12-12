@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Download, Tv, Smartphone, Check, Copy } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { ResilientImage } from './AnimalBabyGallery';
 
 interface APKGuideModalProps {
   open: boolean;
@@ -11,7 +12,7 @@ const CAPACITOR_CONFIG = `import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.mcakdag.okulum',
-  appName: 'OKULUM',
+  appName: 'Minik Ceylan',
   webDir: 'dist',
   android: {
     allowMixedContent: false
@@ -54,13 +55,22 @@ export const APKGuideModal: React.FC<APKGuideModalProps> = ({ open, onClose }) =
     >
       <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 animate-pop-in">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="apk-modal-title" className="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
-              Android TV & Mobil Kurulum Merkezi
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Düşük RAM dostu çevrimdışı uygulama kurulumu ve APK paketleme
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-sky-200 shadow-sm shrink-0 bg-sky-400">
+              <ResilientImage
+                src="/src/assets/images/okulum_app_logo_1797066034032.jpg"
+                alt="Minik Ceylan Logo"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h2 id="apk-modal-title" className="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                Android TV & Mobil Kurulum Merkezi
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Düşük RAM dostu çevrimdışı uygulama kurulumu ve APK paketleme
+              </p>
+            </div>
           </div>
           <button
             type="button"

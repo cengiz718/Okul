@@ -4,7 +4,9 @@ import {
   BookOpen,
   Gamepad2,
   Home,
+  RotateCcw,
   Sparkles,
+  Square,
   Tv,
   Volume2,
   VolumeX,
@@ -12,6 +14,7 @@ import {
 import { APKGuideModal } from './components/APKGuideModal';
 import { CategoryView } from './components/CategoryView';
 import { DevelopmentReportsView } from './components/DevelopmentReportsView';
+import { FloatingWiseOwl } from './components/FloatingWiseOwl';
 import { GamesHub } from './components/GamesHub';
 import { HomeView } from './components/HomeView';
 import { LessonPlayer } from './components/LessonPlayer';
@@ -102,7 +105,11 @@ export default function App() {
     setSpeechRate,
     setAutoRead,
     setSoundEffects,
+    ttsWarning,
+    hasLastSpoken,
+    clearTtsWarning,
     speak,
+    replay,
     stop,
   } = useTurkishSpeech();
 
@@ -342,7 +349,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh flex flex-col sky-meadow-canvas text-slate-900 overflow-x-hidden ${
+      className={`min-h-dvh flex flex-col sky-meadow-canvas text-slate-900 overflow-x-clip ${
         store.settings.tvMode ? 'tv-mode' : ''
       } ${!store.settings.animationsEnabled ? 'motion-reduce' : ''} ${
         store.settings.fontStyle === 'reading-aid'
@@ -396,6 +403,39 @@ export default function App() {
               <Sparkles className="w-3.5 h-3.5" />
               <span>Renkli Heceleme: {store.settings.coloredSyllables ? 'Açık' : 'Kapalı'}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={stop}
+              disabled={!isSpeaking}
+              className={`tv-focusable aero-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border min-h-[36px] disabled:opacity-45 ${
+                isSpeaking
+                  ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
+                  : 'bg-slate-50 text-slate-600 border-slate-200'
+              }`}
+              title="Sesi Durdur"
+            >
+              <Square className="w-3.5 h-3.5 fill-current" />
+              <span>Durdur</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (hasLastSpoken) {
+                  replay();
+                } else {
+                  speak(
+                    'Minik Ceylan eğitim platformuna hoş geldin! Yapımcı Mehmet Cengiz Akdağ. İstediğin dersi veya oyunu seçebilirsin.'
+                  );
+                }
+              }}
+              className="tv-focusable aero-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs font-semibold hover:bg-amber-100 min-h-[36px]"
+              title="Son Sesi Tekrar Başlat"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Tekrar Başlat</span>
+            </button>
           </div>
 
           <button
@@ -418,9 +458,24 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLimitNoticeDismissed(true)}
-              className="px-3 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold"
+              className="tv-focusable px-3 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold"
             >
               Tamam
+            </button>
+          </div>
+        </div>
+      )}
+
+      {ttsWarning && (
+        <div className="no-print bg-sky-50 border-b border-sky-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-sky-950 font-semibold">
+            <span>{ttsWarning}</span>
+            <button
+              type="button"
+              onClick={clearTtsWarning}
+              className="tv-focusable px-3 py-1 rounded-lg bg-sky-200 hover:bg-sky-300 text-sky-950 text-xs font-extrabold"
+            >
+              Kapat
             </button>
           </div>
         </div>
@@ -451,10 +506,10 @@ export default function App() {
             onSelectAgeGroup={handleSelectAgeGroup}
             onSpeakWelcome={() =>
               speak(
-                'OKULUM eğitim platformuna hoş geldin! Yapımcı Mehmet Cengiz Akdağ. Okuma, renkli heceleme, matematik, BİLSEM, okul öncesi, bilim, İngilizce, İslami eğitim ve 50 eğlenceli oyundan istediğini seçebilirsin.'
+                'Minik Ceylan eğitim platformuna hoş geldin! Yapımcı Mehmet Cengiz Akdağ. Okuma, renkli heceleme, matematik, BİLSEM, okul öncesi, bilim, İngilizce, İslami eğitim ve 50 eğlenceli oyundan istediğini seçebilirsin.'
               )
             }
-            onSpeakText={(txt) => speak(txt)}
+            onSpeakText={speak}
           />
         ) : isReadingStudioSection ? (
           <ReadingStudio
@@ -552,7 +607,7 @@ export default function App() {
             modules={modulesForSection}
             profileLogs={profileLogs}
             onSelectModule={handleOpenModule}
-            onSpeak={(txt) => speak(txt)}
+            onSpeak={speak}
             onBack={() => handleNavigate('home')}
           />
         )}
@@ -562,7 +617,7 @@ export default function App() {
       <footer className="no-print hidden md:block bg-white/90 border-t border-sky-200 mt-auto">
         <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
           <span className="font-semibold text-slate-900">
-            OKULUM · Yapımcı: Mehmet Cengiz Akdağ · Sürüm 1.2.0
+            Minik Ceylan · Yapımcı: Mehmet Cengiz Akdağ · Sürüm 1.2.0
           </span>
           <span>Okul Öncesi · İlkokul · BİLSEM · Gelişim Takip Platformu</span>
         </div>
@@ -623,6 +678,22 @@ export default function App() {
           Çevrimdışı Mod — Dersler, oyunlar ve yerel raporlar aktif
         </div>
       )}
+
+      <FloatingWiseOwl
+        isSpeaking={isSpeaking}
+        onPress={() => {
+          playTapPop(store.settings.soundEffects);
+          if (isSpeaking) {
+            stop();
+          } else if (hasLastSpoken) {
+            replay();
+          } else {
+            speak(
+              `Merhaba ${activeProfile.name}! Ben Bilge Baykuş. Minik Ceylan ile her gün eğlenerek öğrenmeye hazır mısın?`
+            );
+          }
+        }}
+      />
 
       <APKGuideModal open={installModalOpen} onClose={() => setInstallModalOpen(false)} />
     </div>

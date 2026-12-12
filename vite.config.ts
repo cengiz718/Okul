@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'OKULUM — Çocuk Eğitim Platformu',
-          short_name: 'OKULUM',
+          name: 'Minik Ceylan — Çocuk Eğitim Platformu',
+          short_name: 'Minik Ceylan',
           description: 'Okul öncesi, ilkokul 1. sınıf, renkli heceleme, BİLSEM, oyunlar ve gelişim raporları. Yapımcı: Mehmet Cengiz Akdağ.',
           theme_color: '#1D4ED8',
           background_color: '#F8FAFC',
@@ -47,6 +47,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           globIgnores: ['assets/aistudio/**'],
           runtimeCaching: [

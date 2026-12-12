@@ -103,11 +103,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     if (!finished && currentQuestion && autoRead) {
       const timer = setTimeout(() => {
         onSpeak(currentQuestion.spokenText, currentQuestion.speechLang);
-      }, 250);
+      }, 120);
       return () => clearTimeout(timer);
     }
     return undefined;
   }, [qIndex, finished, currentQuestion, autoRead, onSpeak]);
+
+  // Allow quick keyboard/TV remote shortcut 'r' to re-read question aloud
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.key === 'r' || e.key === 'R') && !finished && currentQuestion) {
+        onSpeak(currentQuestion.spokenText, currentQuestion.speechLang);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [finished, currentQuestion, onSpeak]);
 
   const handleSelectOption = (idx: number) => {
     if (selectedOption !== null && isCorrect) return;
@@ -186,7 +199,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
 
         <p className="mt-4 text-xs font-semibold text-slate-500">
-          OKULUM · Yapımcı: Mehmet Cengiz Akdağ
+          Minik Ceylan · Yapımcı: Mehmet Cengiz Akdağ
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -323,29 +336,31 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       {module.sandbox && module.sandbox !== 'none' && (
         <InteractiveSandbox
           mode={module.sandbox}
-          onSpeak={(t) => onSpeak(t)}
+          onSpeak={onSpeak}
           soundEffects={soundEffects}
         />
       )}
 
       {/* Meadow Stage + Colorful Glossy Answer Tiles */}
-      <div className="relative meadow-stage rounded-[2rem] border-4 border-white shadow-lg p-4 sm:p-6 overflow-hidden animate-pop-in space-y-5">
+      <div className="relative meadow-stage max-w-full overflow-x-clip rounded-[2rem] border-4 border-white shadow-lg p-3.5 sm:p-5 lg:p-6 animate-pop-in space-y-4 sm:space-y-5">
         <ConfettiBurst active={showConfetti && animationsEnabled} />
 
         {/* Warm Golden Question Banner */}
-        <div className="max-w-3xl mx-auto rounded-2xl bg-gradient-to-b from-amber-300 to-amber-400 border-2 border-white shadow-md px-5 py-3 text-center">
-          <div className="text-[11px] font-extrabold text-amber-950 uppercase tracking-wide">
+        <div className="max-w-4xl mx-auto w-full rounded-2xl bg-gradient-to-b from-amber-300 to-amber-400 border-2 border-white shadow-md px-4 sm:px-5 py-2.5 sm:py-3 text-center">
+          <div className="text-[11px] font-extrabold text-amber-950 uppercase tracking-wide break-words">
             {currentQuestion.title}
           </div>
-          <h3 className="font-display text-lg sm:text-2xl font-black text-slate-900 leading-snug">
+          <h3 className="font-display text-base sm:text-xl lg:text-2xl font-black text-slate-900 leading-snug break-words">
             {currentQuestion.questionText}
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-6 space-y-3">
-            <div className="bg-white/95 rounded-3xl border-2 border-white shadow-sm p-4 sm:p-6 flex flex-col items-center justify-center min-h-[240px] sm:min-h-[280px]">
-              <VisualStage visual={currentQuestion.visual} />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <div className="md:col-span-6 min-w-0 space-y-3">
+            <div className="w-full max-w-full overflow-hidden bg-white/95 rounded-3xl border-2 border-white shadow-sm p-3 sm:p-5 flex flex-col items-center justify-center min-h-[200px] sm:min-h-[250px]">
+              <div className="w-full max-w-full flex items-center justify-center overflow-x-auto">
+                <VisualStage visual={currentQuestion.visual} />
+              </div>
             </div>
             <MascotCompanion
               compact
@@ -365,13 +380,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   ? 'Harikasın! Doğru cevabı buldun ve alkışı hak ettin!'
                   : 'Sorun değil, adım adım çözüme bakarak tekrar deneyebilirsin!'
               }
-              onSpeak={(msg) => onSpeak(msg)}
+              onSpeak={onSpeak}
             />
           </div>
 
-          <div className="lg:col-span-6 space-y-4">
+          <div className="md:col-span-6 min-w-0 space-y-4">
             {/* Chunky Glossy Colorful Answer Buttons matching Reference */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               {currentQuestion.options.map((opt, idx) => {
                 const isSelected = selectedOption === idx;
                 const isCorrectChoice = idx === currentQuestion.correctIndex;
@@ -392,18 +407,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectOption(idx)}
-                    className={`tv-focusable kid-tile min-h-[82px] p-3.5 rounded-3xl flex items-center gap-3 text-left ${tileStyle}`}
+                    className={`tv-focusable kid-tile w-full min-w-0 min-h-[72px] p-3 rounded-3xl flex items-center gap-2.5 text-left ${tileStyle}`}
                   >
-                    <span className="w-9 h-9 rounded-xl bg-white/95 font-display font-black text-base flex items-center justify-center shrink-0 text-slate-900 shadow-sm">
+                    <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/95 font-display font-black text-sm sm:text-base flex items-center justify-center shrink-0 text-slate-900 shadow-sm">
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <div className="flex-1 flex items-center justify-center">
+                    <div className="flex-1 min-w-0 flex items-center justify-center overflow-hidden">
                       {opt.visual ? (
-                        <div className="bg-white/90 rounded-xl px-2 py-1">
+                        <div className="bg-white/90 rounded-xl px-2 py-1 max-w-full overflow-hidden">
                           <OptionVisualView visual={opt.visual} />
                         </div>
                       ) : (
-                        <span className="font-display font-extrabold text-lg sm:text-xl text-center">
+                        <span className="font-display font-extrabold text-sm sm:text-base lg:text-lg leading-snug text-center break-words hyphens-auto w-full">
                           {opt.label}
                         </span>
                       )}

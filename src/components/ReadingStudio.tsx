@@ -684,7 +684,7 @@ export const ReadingStudio: React.FC<ReadingStudioProps> = ({
                       key={sp.label}
                       type="button"
                       onClick={() => onUpdateSettings({ speechRate: sp.val })}
-                      className={`flex-1 py-1 rounded-lg text-[11px] font-bold border ${
+                      className={`tv-focusable flex-1 py-1 rounded-lg text-[11px] font-bold border ${
                         Math.abs(settings.speechRate - sp.val) < 0.08
                           ? 'bg-sky-600 text-white border-sky-700'
                           : 'bg-sky-50 text-slate-700 border-sky-200'

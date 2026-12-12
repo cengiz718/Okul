@@ -13,6 +13,30 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
+let cachedTtsClient: GoogleGenAI | null = null;
+const ttsCache = new Map<string, string>();
+const MAX_TTS_CACHE = 80;
+
+function getTtsClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return null;
+  }
+  if (!cachedTtsClient) {
+    // speechMetadata and speechConfig require v1beta (SDK 3.0+ defaults to v1).
+    cachedTtsClient = new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedTtsClient;
+}
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -34,7 +58,81 @@ async function startServer() {
 
   // Health check
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', app: 'OKULUM' });
+    res.json({ status: 'ok', app: 'Minik Ceylan' });
+  });
+
+  // Server-side Turkish TTS fallback (returns WAV base64) for Android TV & TV Box
+  app.post('/api/tts', async (req, res) => {
+    try {
+      const body = req.body as { text?: string; lang?: string };
+      const text = typeof body?.text === 'string' ? body.text.trim().slice(0, 600) : '';
+      const lang = typeof body?.lang === 'string' && body.lang.toLowerCase().startsWith('en') ? 'en-US' : 'tr-TR';
+
+      if (!text) {
+        res.status(400).json({ error: 'Seslendirilecek metin boş.' });
+        return;
+      }
+
+      const cacheKey = `${lang}::${text}`;
+      const cached = ttsCache.get(cacheKey);
+      if (cached) {
+        res.json({ audioBase64: cached, mimeType: 'audio/wav', cached: true });
+        return;
+      }
+
+      const ttsAi = getTtsClient();
+      if (!ttsAi) {
+        res.status(503).json({ error: 'Sunucu ses motoru şu an yapılandırılmamış.' });
+        return;
+      }
+
+      const stylePrompt =
+        lang === 'en-US'
+          ? 'Clear, friendly, cheerful children teacher speaking English slowly'
+          : 'Clear, warm, cheerful Turkish children teacher speaking naturally';
+
+      const response = await ttsAi.models.generateContent({
+        model: 'gemini-3.8-flash-lite-tts',
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text,
+                speechMetadata: {
+                  style: stylePrompt,
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' },
+            },
+          },
+        },
+      });
+
+      const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!base64Audio) {
+        res.status(502).json({ error: 'Ses üretilemedi.' });
+        return;
+      }
+
+      if (ttsCache.size >= MAX_TTS_CACHE) {
+        const firstKey = ttsCache.keys().next().value;
+        if (firstKey) ttsCache.delete(firstKey);
+      }
+      ttsCache.set(cacheKey, base64Audio);
+
+      res.json({ audioBase64: base64Audio, mimeType: 'audio/wav' });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Ses servisi hatası';
+      res.status(500).json({ error: message });
+    }
   });
 
   // Server-side AI Tutor & Pedagogical Evaluation endpoint
@@ -72,7 +170,7 @@ async function startServer() {
       }
 
       const systemInstruction =
-        'Sen OKULUM platformunun nazik, sabırlı ve pedagojik Türkçe öğretmenisin. ' +
+        'Sen Minik Ceylan platformunun nazik, sabırlı ve pedagojik Türkçe öğretmenisin. ' +
         '3-7 yaş ve ilkokul öğrencileri ile ebeveynlerine yardımcı oluyorsun. ' +
         'Asla çocuğun kişisel bilgisini (soyadı, adres, okul, telefon) isteme. ' +
         'Asla tıbbi veya psikolojik tanı koyma. ' +
@@ -142,7 +240,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`OKULUM server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Minik Ceylan server listening on http://0.0.0.0:${PORT}`);
   });
 }
 
